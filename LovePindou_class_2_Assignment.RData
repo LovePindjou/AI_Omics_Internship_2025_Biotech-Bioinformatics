@@ -1,0 +1,29 @@
+if (!dir.exists("results")) {
+  dir.create("results")
+}
+
+# Funtion pour class les DEGs
+classify_DEGs <- function(data, logFC_threshold = 1, padj_threshold = 0.05) {
+  data$Status <- "Not-significant"
+  
+  # (up-regulated) : logFC > seuil and padj < seuil
+  data$Status[data$logFC > logFC_threshold & data$padj < padj_threshold] <- "Up-regulated"
+  
+  # (down-regulated) : logFC < -seuil and padj < seuil
+  data$Status[data$logFC < -logFC_threshold & data$padj < padj_threshold] <- "Down-regulated"
+  
+  return(data)
+}
+
+files <- c("DEGs_data_1.csv", "DEGs_data_2.csv")
+
+for (file in files) {
+  data <- read.csv(file, stringsAsFactors = FALSE)
+  
+  result <- classify_DEGs(data, logFC_threshold = 1, padj_threshold = 0.05)
+  
+  output_file <- paste0("classified_", file)
+  write.csv(result, file.path("results", output_file), row.names = FALSE)
+  
+  print(paste("File done :", file, "-> Result save in", file.path("results", output_file)))
+}
